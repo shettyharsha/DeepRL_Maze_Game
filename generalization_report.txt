@@ -1,0 +1,63 @@
+Deep RL Maze Game - Generalization Evaluation
+Test date: 2026-10-13
+Model checkpoint: C:\Users\HP\OneDrive\Desktop\DeepRL_Maze_Game\dqn_maze_model.pth
+Architecture: Existing CNN-DQN checkpoint, four discrete actions.
+Observation: Normalized RGB image, shape (3, 84, 84).
+Execution: CPU, model.eval(), torch.inference_mode(), greedy argmax actions.
+Random seed set for PyTorch: 42; layouts and starting positions are fixed.
+Training distribution: train_dqn.py used only the default MAZE and reset to start (1, 1), goal (6, 8); no layout randomization was used.
+Maximum steps per episode: 100
+Reward and action rules: unchanged from environment.py.
+
+Measured results by layout:
+Layout: baseline_original
+  Start: (1, 1); goal: (6, 8)
+  Episodes: 30
+  Successes: 30/30
+  Success rate: 100.00%
+  Average reward: 8.90
+  Average steps: 12.00
+  Timeouts: 0
+Layout: alternate_1_new_walls
+  Start: (1, 1); goal: (6, 8)
+  Episodes: 10
+  Successes: 0/10
+  Success rate: 0.00%
+  Average reward: -49.80
+  Average steps: 100.00
+  Timeouts: 10
+Layout: alternate_2_new_walls_and_endpoints
+  Start: (6, 1); goal: (1, 7)
+  Episodes: 10
+  Successes: 0/10
+  Success rate: 0.00%
+  Average reward: -11.00
+  Average steps: 100.00
+  Timeouts: 10
+
+Baseline comparison:
+alternate_1_new_walls vs baseline: -100.00 percentage points (0.00% vs 100.00%); average reward delta -58.70; average step delta +88.00.
+alternate_2_new_walls_and_endpoints vs baseline: -100.00 percentage points (0.00% vs 100.00%); average reward delta -19.90; average step delta +88.00.
+
+Limitations:
+- These are two hand-authored alternative layouts, not a random-maze benchmark.
+- Greedy evaluation repeats the same fixed start in each layout, so episodes within a layout are deterministic and not independent samples.
+- The alternative layouts test a limited visual/layout shift and do not establish general generalization.
+- No training was run and the saved checkpoint was not modified.
+
+Assessment:
+Baseline success rate: 100.00%.
+Generalization demonstrated: NO.
+Reliable success across all alternatives (at least 90% each): NO.
+Interpretation: Both alternatives passed solvability and observation-shape checks, but every episode timed out; the existing policy did not generalize to these visual/layout changes.
+
+Recommended next step:
+If alternative-layout performance is poor, expand training with a controlled variety of solvable layouts while keeping the visual observations, actions, rewards, and CNN architecture fixed; compare checkpoints before replacing the current model.
+
+Reproduction command:
+.\.venv\Scripts\python.exe evaluate_generalization.py --baseline-episodes 30 --alternative-episodes 10 --max-steps 100 --seed 42
+
+Original-maze baseline command:
+.\.venv\Scripts\python.exe evaluate_dqn.py --episodes 30 --max-steps 100 --seed 42 --no-render
+
+Episode configuration: 30 baseline episodes; 10 episodes per alternative layout.

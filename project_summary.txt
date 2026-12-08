@@ -1,0 +1,44 @@
+DEEP RL MAZE GAME - PROJECT SUMMARY
+
+Project objective
+Train and evaluate a deep reinforcement learning agent that navigates a small 2D maze using rendered visual input.
+
+Problem being solved
+The agent starts at a player marker and chooses movements until it reaches the goal or uses up its step limit. During training, the agent explores and learns from rewards. During evaluation and demonstration, it uses its learned policy without random exploration.
+
+Tools and libraries
+- Python
+- PyTorch for the CNN and DQN
+- Pygame for the maze environment, visual observations, and display
+- NumPy for image arrays
+- Matplotlib for training graphs
+
+How the main parts work
+- The environment draws walls, paths, the player, and the goal. It converts that view to a normalized RGB image with shape (3, 84, 84). The DQN receives this image, not the player or goal coordinates.
+- The CNN extracts useful visual features from the image.
+- The DQN maps those features to four Q-values, one for each action: UP, DOWN, LEFT, and RIGHT. The greedy policy chooses the action with the largest estimated Q-value.
+- The replay buffer stores past observations, actions, rewards, next observations, and terminal flags. Training samples these experiences to update the DQN.
+
+Rewards and penalties
+- Reaching the goal: +10.0
+- A normal movement step: -0.1
+- Hitting a wall: -0.5
+- Reaching the time limit adds a -1.0 timeout penalty
+- During training, a repeated visual state also receives a -0.25 penalty in the replay-buffer reward. This extra penalty is not used during evaluation.
+
+Training process
+The saved checkpoint was trained for 300 episodes on the original fixed maze, starting at (1, 1) and targeting (6, 8). Training used epsilon-greedy exploration, a CNN-DQN, a replay buffer, and a target network. The training CSV records 267 successful episodes out of 300 (89%).
+
+Measured evaluation results
+Original maze: 30 of 30 greedy episodes succeeded (100%). Average reward was 8.90, average length was 12 steps, and there were no timeouts.
+
+Alternative maze results
+- New wall layout, same endpoints: 0 of 10 succeeded (0%). Average reward was -49.80, average length was 100 steps, and all 10 timed out.
+- New wall layout and endpoints: 0 of 10 succeeded (0%). Average reward was -11.00, average length was 100 steps, and all 10 timed out.
+- Both alternative layouts were checked for a valid path and used the same image shape and action/reward rules. These results show that generalization to the tested layouts was not demonstrated.
+
+Known limitations
+- The agent performs well on the original fixed maze, but did not solve either tested alternative layout.
+- Repeated greedy episodes on a fixed maze are deterministic, not independent randomized trials.
+- Only two hand-authored alternatives were tested; this is not a broad random-maze benchmark.
+- A future improvement is to train using a controlled variety of solvable layouts, then compare a new checkpoint with the preserved model before selecting which one to keep.

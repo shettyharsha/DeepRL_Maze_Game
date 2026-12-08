@@ -1,0 +1,30 @@
+Deep RL Maze Game - DQN Evaluation Report
+
+Project: Train a Deep RL Agent to Play a Simple 2D Maze Game with Visual Inputs
+Model checkpoint: C:\Users\HP\OneDrive\Desktop\DeepRL_Maze_Game\dqn_maze_model.pth
+Model: CNN visual feature extractor with four DQN action values (UP, DOWN, LEFT, RIGHT)
+Execution device: CPU
+Requested evaluation episodes: 30
+Completed evaluation episodes: 30
+Successful episodes: 30/30
+Success rate: 100.00%
+Average episode reward: 8.90
+Average steps per episode: 12.00
+Episodes ending at goal: 30
+Episodes ending at time limit: 0
+Reliable on this fixed maze: YES
+Seed set for PyTorch and Python random: 42
+Environment note: The maze and starting position are fixed; greedy evaluation has no random action selection.
+Training record: 300 episodes; 267 successful episodes (89.00%) in training_metrics.csv.
+
+Reproduction command:
+.\.venv\Scripts\python.exe evaluate_dqn.py --episodes 30 --max-steps 100 --seed 42 --no-render
+
+Known limitations:
+- Evaluation uses one fixed maze and one fixed starting position, so it does not test generalization to new mazes.
+- Repeated greedy episodes are deterministic and are not independent randomized trials.
+- The reliability statement applies only to this maze and this checkpoint.
+
+Recommended next steps:
+- Demonstrate the policy with: .\.venv\Scripts\python.exe evaluate_dqn.py --episodes 1 --seed 42 --no-report --hold-window
+- For broader validation, evaluate on several varied maze layouts after adding controlled environment randomization.
